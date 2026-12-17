@@ -6,7 +6,8 @@
     "type": "yii2-extension",
     "license": "BSD-3-Clause",
     "support": {
-        "issues": "https://skeeks.com/"
+        "issues": "https://skeeks.com/",
+        "source": "https://github.com/skeeks-cms/cms-ceramic3d"
     },
     "authors": [
         {

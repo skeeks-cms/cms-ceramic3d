@@ -2,7 +2,7 @@
 /**
  * @var $this \yii\web\View
  * @var $project \skeeks\cms\ceramic3d\models\Ceramic3dProject
- * @var $products array[] item, element, shopProduct, money, measure, isPiece
+ * @var $products array[] item, element, shopProduct, money, measure, need (TileQuantity::calc), cartQuantity
  * @var $others \skeeks\cms\ceramic3d\models\Ceramic3dProjectItem[]
  * @var $total \skeeks\cms\money\Money|null
  */
@@ -34,13 +34,21 @@ if (!$products && !$others) {
                         <div class="c3d-tile__meta">
                             <?= Html::encode(trim(implode(' · ', array_filter([$item->manufacturer_name, $item->collection_name, 'арт. '.$item->vendor_code])))) ?>
                         </div>
-                        <div class="c3d-tile__meta">В проекте: <?= (int)$item->quantity ?> шт.</div>
+                        <div class="c3d-tile__meta">В проекте: <?= (int)$item->quantity ?> шт.<?php
+                            $need = $row['need'];
+                            if ($need && $row['measure'] && $row['measure'] !== 'шт' && $row['measure'] !== 'шт.') {
+                                echo ' ≈ '.Html::encode(\Yii::$app->formatter->asDecimal($need['need'], 1).' '.$row['measure']);
+                            }
+                            if ($need && $need['packs']) {
+                                echo ' ('.(int)$need['packs'].' уп.)';
+                            }
+                        ?></div>
                     </div>
                     <div class="c3d-tile__buy">
                         <?php if ($row['money']) : ?>
                             <span class="c3d-tile__price"><?= Html::encode((string)$row['money']) ?><?= $row['measure'] ? Html::encode(' / '.$row['measure']) : '' ?></span>
                             <a href="<?= Html::encode($element->url) ?>" class="btn btn-primary btn-sm" data-pjax="0"
-                               onclick="if (window.sx && sx.Shop && sx.Shop.addProduct) { sx.Shop.addProduct(<?= (int)$row['shopProduct']->id ?>, 1); return false; }">В корзину</a>
+                               onclick="if (window.sx && sx.Shop && sx.Shop.addProduct) { sx.Shop.addProduct(<?= (int)$row['shopProduct']->id ?>, <?= (float)$row['cartQuantity'] ?>); return false; }">В корзину</a>
                         <?php else : ?>
                             <a href="<?= Html::encode($element->url) ?>" class="btn btn-outline-secondary btn-sm" data-pjax="0">Подробнее</a>
                         <?php endif; ?>
@@ -49,7 +57,7 @@ if (!$products && !$others) {
             <?php endforeach; ?>
         </div>
         <?php if ($total) : ?>
-            <p class="c3d-total">Плитка для проекта — от <strong><?= Html::encode((string)$total) ?></strong></p>
+            <p class="c3d-total">Плитка для проекта — от <strong><?= Html::encode((string)$total) ?></strong> <span class="c3d__muted">без запаса на подрезку</span></p>
         <?php endif; ?>
     <?php endif; ?>
     <?php if ($others) : ?>

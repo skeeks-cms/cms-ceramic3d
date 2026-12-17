@@ -8,6 +8,7 @@
 namespace skeeks\cms\ceramic3d\widgets;
 
 use skeeks\cms\ceramic3d\assets\ProjectAsset;
+use skeeks\cms\ceramic3d\helpers\TileQuantity;
 use skeeks\cms\ceramic3d\models\Ceramic3dProject;
 use skeeks\cms\ceramic3d\models\Ceramic3dProjectItem;
 use skeeks\cms\shop\models\ShopCmsContentElement;
@@ -18,9 +19,10 @@ use yii\base\Widget;
  * «В корзину», ниже — материалы проекта, которых на сайте нет.
  *
  * Цена показывается по правилам магазина сайта (показ цен, только при наличии).
- * Итог «плитка для проекта от … ₽» считается только по товарам, которые
- * продаются штуками: количество Ceramic3D — штуки, а перевод в м² и упаковки
- * без размеров плитки был бы неверным.
+ * Количество на проект — {@see TileQuantity}: штуки Ceramic3D переводятся в
+ * единицу товара по соотношениям единиц магазина и округляются вверх до целых
+ * упаковок. Итог «плитка для проекта от … ₽» показывается, только если так
+ * посчитана вся найденная плитка с ценой; иначе суммы нет.
  *
  * Шаблон: @skeeks/cms/ceramic3d/views/widgets/project-tiles.php (тема может перекрыть).
  */
@@ -30,9 +32,6 @@ class ProjectTilesWidget extends Widget
     public $project;
 
     public $viewFile = '@skeeks/cms/ceramic3d/views/widgets/project-tiles';
-
-    /** Код единицы «штука» (ОКЕИ). */
-    const MEASURE_PIECE = '796';
 
     public function run()
     {
@@ -45,16 +44,19 @@ class ProjectTilesWidget extends Widget
         $products = [];
         $others = [];
         $total = null;
+        $countable = true;
         $shopSite = \Yii::$app->skeeks->site && method_exists(\Yii::$app->skeeks->site, 'getShopSite') ? \Yii::$app->skeeks->site->shopSite : null;
         foreach ($items as $item) {
             /** @var Ceramic3dProjectItem $item */
             $element = $item->productElement;
             if ($element instanceof ShopCmsContentElement && $element->active === 'Y' && $item->shopProduct) {
                 $row = $this->productRow($item, $element, $shopSite);
-                if ($row['money'] && $row['isPiece']) {
+                if ($row['money'] && $row['need']) {
                     $line = clone $row['money'];
-                    $line->mul((int)$item->quantity);
+                    $line->mul((string)$row['need']['base']);
                     $total = $total ? $total->add($line) : $line;
+                } else {
+                    $countable = false;
                 }
                 $products[] = $row;
             } elseif ($item->isMaterial) {
@@ -66,7 +68,7 @@ class ProjectTilesWidget extends Widget
             'project' => $this->project,
             'products' => $products,
             'others' => $others,
-            'total' => $total,
+            'total' => $countable ? $total : null,
         ]);
     }
 
@@ -96,7 +98,8 @@ class ProjectTilesWidget extends Widget
             'shopProduct' => $shopProduct,
             'money' => $money,
             'measure' => $measure ? (string)($measure->symbol ?: $measure->name) : '',
-            'isPiece' => (string)$shopProduct->measure_code === self::MEASURE_PIECE,
+            'need' => TileQuantity::calc((int)$item->quantity, (string)$shopProduct->measure_code, $shopProduct->measure_ratio, $shopProduct->measureMatches),
+            'cartQuantity' => (float)$shopProduct->measure_ratio > 0 ? (float)$shopProduct->measure_ratio : 1,
         ];
     }
 }

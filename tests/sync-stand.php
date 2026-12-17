@@ -152,6 +152,15 @@ try {
     $bare = new Ceramic3dComponent();
     check($bare->getKeyState() === Yii::$app->ceramic3d->getKeyState(), 'settings page instance (new) inherits the encryption key of the app component');
 
+    // --- Количество на проект: штуки → м² → целые упаковки -------------------
+    $q = \skeeks\cms\ceramic3d\helpers\TileQuantity::calc(46, '055', 1.44, ['778' => 1.44, '796' => 0.36]);
+    check($q && abs($q['need'] - 16.56) < 1e-6 && $q['packs'] === 12 && abs($q['base'] - 17.28) < 1e-6, 'pieces to m2, rounded up to packs');
+    $q = \skeeks\cms\ceramic3d\helpers\TileQuantity::calc(4, '055', 1.44, ['778' => 1.44, '796' => 0.36]);
+    check($q && $q['packs'] === 1 && abs($q['base'] - 1.44) < 1e-6, 'exact pack is not rounded up');
+    check(\skeeks\cms\ceramic3d\helpers\TileQuantity::calc(27, '055', 1.44, ['778' => 1.44]) === null, 'no piece ratio: cannot count');
+    $q = \skeeks\cms\ceramic3d\helpers\TileQuantity::calc(10, '796', 4, []);
+    check($q && abs($q['base'] - 12) < 1e-6 && $q['packs'] === null, 'sold by pieces: rounded to the sale step');
+
     // --- Клиент: только галерея, ключ в заголовке, запрос GET без тела ---------
     $client = new GalleryClient(['apiKey' => 'k-123456789']);
     $request = $client->createRequest('/gallery-project/news', ['limit' => 100, 'after_revision' => rev(5)]);
