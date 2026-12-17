@@ -1,0 +1,44 @@
+{
+    "name": "skeeks/cms-ceramic3d",
+    "description": "Готовые проекты из галереи Ceramic3D на сайте магазина SkeekS CMS: синхронизация, панорамы 360°, плитка проекта с ценами",
+    "keywords": ["yii", "skeeks", "cms", "shop", "ceramic3d", "tile", "3d", "panorama"],
+    "homepage": "https://skeeks-platform.ru/",
+    "type": "yii2-extension",
+    "license": "BSD-3-Clause",
+    "support": {
+        "issues": "https://skeeks.com/"
+    },
+    "authors": [
+        {
+            "name": "Semenov Alexander",
+            "email": "semenov@skeeks.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.0",
+        "skeeks/cms": "^6.4.9.89",
+        "skeeks/cms-backend": "^2.1.1.27",
+        "skeeks/cms-shop": "^3.2.7.46",
+        "skeeks/cms-job": "^1.4.0",
+        "skeeks/cms-agent": "^3.3.0",
+        "yiisoft/yii2-httpclient": "^2.0.15",
+        "npm-asset/pannellum": "^2.5.7"
+    },
+    "autoload": {
+        "psr-4": {
+            "skeeks\\cms\\ceramic3d\\": "src/"
+        }
+    },
+    "extra": {
+        "config-plugin": {
+            "web": [
+                "src/config/common.php",
+                "src/config/web.php"
+            ],
+            "console": [
+                "src/config/common.php",
+                "src/config/console.php"
+            ]
+        }
+    }
+}

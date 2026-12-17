@@ -1,0 +1,82 @@
+/*
+ * «Готовые проекты» Ceramic3D: базовое оформление.
+ * Тема сайта меняет вид через переменные --c3d-* (цвета, скругления, отступы),
+ * а шаблоны — своими файлами с теми же именами.
+ */
+.c3d {
+    --c3d-gap: 1.5rem;
+    --c3d-radius: .5rem;
+    --c3d-card-bg: #fff;
+    --c3d-card-border: rgba(0, 0, 0, .08);
+    --c3d-muted: #6b6f76;
+    --c3d-accent: currentColor;
+    --c3d-badge-bg: rgba(0, 0, 0, .65);
+    --c3d-badge-color: #fff;
+    --c3d-pano-height: min(70vh, 640px);
+    margin-bottom: 3rem;
+}
+
+.c3d h1, .c3d h2 { margin-bottom: 1rem; }
+.c3d__muted { color: var(--c3d-muted); }
+
+/* Фильтр по помещению */
+.c3d-filter { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 var(--c3d-gap); padding: 0; list-style: none; }
+.c3d-filter a {
+    display: inline-block; padding: .4rem .9rem; border: 1px solid var(--c3d-card-border);
+    border-radius: 999px; text-decoration: none; color: inherit;
+}
+.c3d-filter a.is-active, .c3d-filter a:hover { border-color: currentColor; }
+
+/* Карточки проектов */
+.c3d-grid { display: grid; gap: var(--c3d-gap); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.c3d-card {
+    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--c3d-card-bg); border: 1px solid var(--c3d-card-border); border-radius: var(--c3d-radius);
+    color: inherit; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease;
+}
+.c3d-card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0, 0, 0, .08); color: inherit; text-decoration: none; }
+.c3d-card__photo { position: relative; aspect-ratio: 4 / 3; background: #f2f2f2; overflow: hidden; }
+.c3d-card__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.c3d-card__badge {
+    position: absolute; left: .75rem; top: .75rem; padding: .2rem .55rem; border-radius: 999px;
+    background: var(--c3d-badge-bg); color: var(--c3d-badge-color); font-size: .8rem; line-height: 1.4;
+}
+.c3d-card__body { padding: 1rem; display: flex; flex-direction: column; gap: .25rem; }
+.c3d-card__title { font-weight: 600; }
+.c3d-card__meta { color: var(--c3d-muted); font-size: .9rem; }
+
+/* Страница проекта */
+.c3d-project__meta { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; color: var(--c3d-muted); margin-bottom: var(--c3d-gap); }
+.c3d-pano { margin-bottom: var(--c3d-gap); }
+.c3d-pano .c3d-pano__stage { width: 100%; height: var(--c3d-pano-height); border-radius: var(--c3d-radius); overflow: hidden; background: #111; }
+.c3d-pano__switch { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.c3d-pano__switch button {
+    padding: .35rem .8rem; border: 1px solid var(--c3d-card-border); border-radius: 999px; background: transparent; color: inherit; cursor: pointer;
+}
+.c3d-pano__switch button.is-active { border-color: currentColor; }
+
+.c3d-photos { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); margin-bottom: calc(var(--c3d-gap) * 1.5); }
+.c3d-photos a { display: block; border-radius: var(--c3d-radius); overflow: hidden; aspect-ratio: 3 / 4; background: #f2f2f2; }
+.c3d-photos img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+.c3d-photos a:hover img { transform: scale(1.03); }
+
+/* Плитка проекта */
+.c3d-tiles { display: grid; gap: 1rem; margin-bottom: var(--c3d-gap); }
+.c3d-tile {
+    display: grid; grid-template-columns: 96px 1fr auto; gap: 1rem; align-items: center;
+    padding: .75rem; border: 1px solid var(--c3d-card-border); border-radius: var(--c3d-radius); background: var(--c3d-card-bg);
+}
+.c3d-tile__photo img { width: 96px; height: 96px; object-fit: cover; border-radius: calc(var(--c3d-radius) / 2); display: block; }
+.c3d-tile__name { font-weight: 600; color: inherit; }
+.c3d-tile__meta { color: var(--c3d-muted); font-size: .9rem; }
+.c3d-tile__buy { text-align: right; display: flex; flex-direction: column; gap: .4rem; align-items: flex-end; }
+.c3d-tile__price { font-weight: 700; white-space: nowrap; }
+.c3d-total { font-size: 1.15rem; margin: 0 0 var(--c3d-gap); }
+.c3d-other { color: var(--c3d-muted); margin: 0 0 var(--c3d-gap); padding-left: 1.2rem; }
+
+@media (max-width: 575px) {
+    .c3d-tile { grid-template-columns: 64px 1fr; }
+    .c3d-tile__photo img { width: 64px; height: 64px; }
+    .c3d-tile__buy { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+    .c3d { --c3d-pano-height: 60vh; }
+}
