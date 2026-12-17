@@ -51,17 +51,23 @@ class ProjectTilesWidget extends Widget
             $element = $item->productElement;
             if ($element instanceof ShopCmsContentElement && $element->active === 'Y' && $item->shopProduct) {
                 $row = $this->productRow($item, $element, $shopSite);
-                if ($row['money'] && $row['need']) {
-                    $line = clone $row['money'];
-                    $line->mul((string)$row['need']['base']);
-                    $total = $total ? $total->add($line) : $line;
-                } else {
-                    $countable = false;
+                // Сумма «плитка для проекта» — только по материалам производителей, не по сантехнике и мебели.
+                if ($item->isMaterial) {
+                    if ($row['money'] && $row['need']) {
+                        $line = clone $row['money'];
+                        $line->mul((string)$row['need']['base']);
+                        $total = $total ? $total->add($line) : $line;
+                    } else {
+                        $countable = false;
+                    }
                 }
                 $products[] = $row;
             } elseif ($item->isMaterial) {
                 $others[] = $item;
             }
+        }
+        if ($countable && $total) {
+            $total->setAmount((string)ceil((float)$total->amount)); // «от … ₽» без копеек, вверх
         }
 
         return $this->render($this->viewFile, [
