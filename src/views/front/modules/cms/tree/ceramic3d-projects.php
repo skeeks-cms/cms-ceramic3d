@@ -70,6 +70,8 @@ $dataProvider = new ActiveDataProvider(['query' => $query, 'pagination' => ['def
                 'class'     => BackendScrollAndSpPager::class,
                 'container' => '.c3d-grid',
                 'item'      => '.c3d-card',
+                //По умолчанию пейджер ищет '.list-view .pagination' — у списка решения свой класс
+                'paginationSelector' => '.c3d-list .pagination',
             ],
         ]) ?>
     <?php else : ?>
