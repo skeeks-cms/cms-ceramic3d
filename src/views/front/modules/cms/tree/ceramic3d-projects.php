@@ -3,14 +3,21 @@
  * Раздел «Готовые проекты»: проекты раздела карточками, фильтр по помещению.
  * Тема сайта перекрывает шаблон файлом modules/cms/tree/ceramic3d-projects.php.
  *
+ * Список выводится через ListView: так страницы подгружаются кнопкой «Показать ещё»
+ * (общий пейджер, как у товаров), а SEO-компонент сам объявляет параметр страницы
+ * в каноническом адресе. Параметр фильтра room объявляется здесь же — иначе
+ * канонический адрес сайта перенаправляет ?room= на раздел без фильтра.
+ *
  * @var $this \yii\web\View
  * @var $model \skeeks\cms\models\CmsTree
  */
 use skeeks\cms\ceramic3d\assets\ProjectAsset;
+use skeeks\cms\backend\widgets\BackendScrollAndSpPager;
 use skeeks\cms\ceramic3d\models\Ceramic3dProject;
 use yii\data\ActiveDataProvider;
 use yii\helpers\Html;
 use yii\helpers\Url;
+use yii\widgets\ListView;
 
 ProjectAsset::register($this);
 $siteId = (int)\Yii::$app->skeeks->site->id;
@@ -29,7 +36,10 @@ if ($room !== '' && in_array($room, $roomCodes, true)) {
 } else {
     $room = '';
 }
-$dataProvider = new ActiveDataProvider(['query' => $query, 'pagination' => ['pageSize' => 24, 'pageSizeParam' => false], 'sort' => false]);
+if (isset(\Yii::$app->seo) && \Yii::$app->seo->canUrl) {
+    \Yii::$app->seo->canUrl->ADDimportant_pname('room');
+}
+$dataProvider = new ActiveDataProvider(['query' => $query, 'pagination' => ['defaultPageSize' => 24], 'sort' => false]);
 ?>
 <section class="c3d c3d-projects container">
     <?= $this->render('@skeeks/cms/ceramic3d/views/front/_breadcrumbs') ?>
@@ -48,12 +58,20 @@ $dataProvider = new ActiveDataProvider(['query' => $query, 'pagination' => ['pag
     <?php endif; ?>
 
     <?php if ($dataProvider->getTotalCount()) : ?>
-        <div class="c3d-grid">
-            <?php foreach ($dataProvider->getModels() as $project) : ?>
-                <?= $this->render('@skeeks/cms/ceramic3d/views/widgets/_card', ['project' => $project]) ?>
-            <?php endforeach; ?>
-        </div>
-        <?= \yii\widgets\LinkPager::widget(['pagination' => $dataProvider->getPagination(), 'options' => ['class' => 'pagination c3d-pager']]) ?>
+        <?= ListView::widget([
+            'dataProvider' => $dataProvider,
+            'itemView'     => '@skeeks/cms/ceramic3d/views/widgets/_list-item',
+            'itemOptions'  => ['tag' => false],
+            'options'      => ['tag' => 'div', 'class' => 'c3d-list'],
+            'summary'      => false,
+            'emptyText'    => false,
+            'layout'       => '<div class="c3d-grid">{items}</div><div class="c3d-pager">{pager}</div>',
+            'pager'        => [
+                'class'     => BackendScrollAndSpPager::class,
+                'container' => '.c3d-grid',
+                'item'      => '.c3d-card',
+            ],
+        ]) ?>
     <?php else : ?>
         <p class="c3d__muted">Проекты скоро появятся.</p>
     <?php endif; ?>

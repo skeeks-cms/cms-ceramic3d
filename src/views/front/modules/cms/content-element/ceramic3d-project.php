@@ -10,6 +10,8 @@ use skeeks\cms\ceramic3d\assets\PanoAsset;
 use skeeks\cms\ceramic3d\assets\ProjectAsset;
 use skeeks\cms\ceramic3d\models\Ceramic3dProject;
 use skeeks\cms\ceramic3d\widgets\ProjectTilesWidget;
+use Imagine\Image\ManipulatorInterface;
+use skeeks\cms\assets\FancyboxAssets;
 use skeeks\cms\components\imaging\filters\Thumbnail;
 use yii\helpers\Html;
 use yii\helpers\Json;
@@ -68,11 +70,12 @@ if ($panos) {
 
     <?php $images = $model->images; ?>
     <?php if ($images) : ?>
+        <?php FancyboxAssets::register($this); ?>
         <h2>Визуализация</h2>
         <div class="c3d-photos">
             <?php foreach ($images as $image) : ?>
-                <a href="<?= Html::encode($image->src) ?>" target="_blank" rel="noopener" data-pjax="0">
-                    <img src="<?= Html::encode(\Yii::$app->imaging->getPreview($image, new Thumbnail(['w' => 480, 'h' => 640]))->src) ?>" alt="<?= Html::encode($model->name) ?>" loading="lazy" width="480" height="640">
+                <a href="<?= Html::encode($image->src) ?>" data-fancybox="c3d-renders" data-caption="<?= Html::encode($model->name) ?>" data-pjax="0">
+                    <img src="<?= Html::encode(\Yii::$app->imaging->getPreview($image, new Thumbnail(['w' => 480, 'h' => 640, 'm' => ManipulatorInterface::THUMBNAIL_OUTBOUND]))->src) ?>" alt="<?= Html::encode($model->name) ?>" loading="lazy" width="480" height="640">
                 </a>
             <?php endforeach; ?>
         </div>

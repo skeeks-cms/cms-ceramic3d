@@ -26,6 +26,9 @@
     border-radius: 999px; text-decoration: none; color: inherit;
 }
 .c3d-filter a.is-active, .c3d-filter a:hover { border-color: currentColor; }
+/* Общие стили сайта (Bootstrap a:hover) подчёркивают ссылки — у кнопок, карточек и фото решения подчёркивания нет */
+.c3d-filter a:hover, .c3d-filter a:focus, .c3d-card:focus, .c3d-photos a:hover, .c3d-photos a:focus,
+.c3d-tile__photo:hover, .c3d-tile__photo:focus { text-decoration: none; color: inherit; }
 
 /* Карточки проектов */
 .c3d-grid { display: grid; gap: var(--c3d-gap); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
@@ -44,6 +47,7 @@
 .c3d-card__body { padding: 1rem; display: flex; flex-direction: column; gap: .25rem; }
 .c3d-card__title { font-weight: 600; }
 .c3d-card__meta { color: var(--c3d-muted); font-size: .9rem; }
+.c3d-pager { margin-top: var(--c3d-gap); }
 
 /* Страница проекта */
 .c3d-project__meta { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; color: var(--c3d-muted); margin-bottom: var(--c3d-gap); }

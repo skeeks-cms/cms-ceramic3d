@@ -12,7 +12,7 @@ if (!$element) {
     return;
 }
 $image = $element->image;
-$src = $image ? \Yii::$app->imaging->getPreview($image, new \skeeks\cms\components\imaging\filters\Thumbnail(['w' => 640, 'h' => 480]))->src : null;
+$src = $image ? \Yii::$app->imaging->getPreview($image, new \skeeks\cms\components\imaging\filters\Thumbnail(['w' => 640, 'h' => 480, 'm' => \Imagine\Image\ManipulatorInterface::THUMBNAIL_OUTBOUND]))->src : null;
 $meta = array_filter([
     $project->room_type_name,
     $project->items_total ? 'материалов: '.(int)$project->items_total : null,
