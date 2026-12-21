@@ -48,6 +48,9 @@
 .c3d-card__title { font-weight: 600; }
 .c3d-card__meta { color: var(--c3d-muted); font-size: .9rem; }
 .c3d-pager { margin-top: var(--c3d-gap); }
+/* «Показать ещё» и индикатор загрузки вставляются внутрь сетки — на всю её ширину */
+.c3d-grid > .ias-trigger, .c3d-grid > .ias-spinner, .c3d-grid > .ias-noneleft { grid-column: 1 / -1; width: 100%; max-width: none; flex: none; padding: 0; margin: 0; text-align: center; }
+.c3d-grid > .ias-trigger .btn { width: 100%; max-width: 420px; }
 
 /* Страница проекта */
 .c3d-project__meta { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; color: var(--c3d-muted); margin-bottom: var(--c3d-gap); }
